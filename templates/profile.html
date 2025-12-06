@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - AI Readiness Assessment{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2>User Profile</h2>
+        <p class="text-muted">Manage your account settings and preferences</p>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Account Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th width="30%">Email:</th>
+                            <td>{{ user[0] }}</td>
+                        </tr>
+                        <tr>
+                            <th>Name:</th>
+                            <td>{{ user[1] }} {{ user[2] }}</td>
+                        </tr>
+                        <tr>
+                            <th>Role:</th>
+                            <td>{{ user[3].replace('_', ' ').title() }}</td>
+                        </tr>
+                        <tr>
+                            <th>Company:</th>
+                            <td>{{ user[4] }}</td>
+                        </tr>
+                        <tr>
+                            <th>Domain:</th>
+                            <td>
+                                {{ user[5] }}
+                                {% if user[5] == 'cterminal.com' or user[5].endswith('.cterminal.com') %}
+                                <span class="badge bg-primary">PE Admin Access</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Appearance Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Theme Preference</strong></label>
+                        <p class="text-muted small">Choose between light and dark mode for the interface.</p>
+
+                        <div class="theme-selector">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="theme-option {% if user[6] == 'dark' or not user[6] %}active{% endif %}"
+                                         onclick="selectTheme('dark')">
+                                        <input type="radio" name="theme" value="dark" id="theme-dark"
+                                               {% if user[6] == 'dark' or not user[6] %}checked{% endif %}>
+                                        <label for="theme-dark" class="theme-label">
+                                            <div class="theme-preview dark-preview">
+                                                <div class="preview-header"></div>
+                                                <div class="preview-content">
+                                                    <div class="preview-card"></div>
+                                                    <div class="preview-card"></div>
+                                                </div>
+                                            </div>
+                                            <div class="theme-name">Dark Mode</div>
+                                            <div class="theme-description">Modern dark theme with vibrant accents</div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="theme-option {% if user[6] == 'light' %}active{% endif %}"
+                                         onclick="selectTheme('light')">
+                                        <input type="radio" name="theme" value="light" id="theme-light"
+                                               {% if user[6] == 'light' %}checked{% endif %}>
+                                        <label for="theme-light" class="theme-label">
+                                            <div class="theme-preview light-preview">
+                                                <div class="preview-header"></div>
+                                                <div class="preview-content">
+                                                    <div class="preview-card"></div>
+                                                    <div class="preview-card"></div>
+                                                </div>
+                                            </div>
+                                            <div class="theme-name">Light Mode</div>
+                                            <div class="theme-description">Classic light theme with clean design</div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> Changes will take effect immediately after saving.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Preferences</button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.theme-selector {
+    margin-top: 1rem;
+}
+
+.theme-option {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 1rem;
+}
+
+.theme-option:hover {
+    border-color: #0d6efd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.theme-option.active {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+}
+
+.theme-option input[type="radio"] {
+    display: none;
+}
+
+.theme-label {
+    cursor: pointer;
+    margin: 0;
+}
+
+.theme-preview {
+    height: 120px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.dark-preview {
+    background: #0a0e27;
+}
+
+.dark-preview .preview-header {
+    height: 30px;
+    background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+}
+
+.dark-preview .preview-content {
+    padding: 10px;
+}
+
+.dark-preview .preview-card {
+    height: 25px;
+    background: #1e293b;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.light-preview {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+}
+
+.light-preview .preview-header {
+    height: 30px;
+    background: #0d6efd;
+}
+
+.light-preview .preview-content {
+    padding: 10px;
+}
+
+.light-preview .preview-card {
+    height: 25px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.theme-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.theme-description {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+</style>
+
+<script>
+function selectTheme(theme) {
+    document.getElementById('theme-' + theme).checked = true;
+    document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+</script>
+{% endblock %}

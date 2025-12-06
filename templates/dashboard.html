@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Readiness Assessment{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2>AI Readiness Dashboard - {{ company.name if company is mapping else company[0] }}</h2>
+                <p class="text-muted">{{ company.domain if company is mapping else company[1] }}</p>
+            </div>
+            {% if is_pe_admin and all_companies %}
+            <div>
+                <select class="form-select" style="min-width: 250px;" onchange="window.location.href='/dashboard?company_id=' + this.value">
+                    <option value="">Portfolio Overview</option>
+                    {% for comp in all_companies %}
+                    <option value="{{ comp[0] }}" {% if selected_company_id == comp[0] %}selected{% endif %}>
+                        {{ comp[1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- AI Readiness Metrics Section -->
+{% if metrics %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h3 class="mb-4">AI Readiness Metrics</h3>
+    </div>
+</div>
+
+<!-- Top Row: Circular Progress Indicators -->
+<div class="dashboard-grid-3 mb-6">
+    <!-- AI Adoption Rate -->
+    <div class="metric-card gradient-cyan">
+        <div class="progress-circle-container">
+            <svg class="progress-circle" width="220" height="220">
+                <defs>
+                    <linearGradient id="gradient-adoption" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <circle class="progress-circle-bg" cx="110" cy="110" r="95" stroke-width="16"></circle>
+                <circle class="progress-circle-fill" cx="110" cy="110" r="95" stroke="url(#gradient-adoption)"
+                        stroke-width="16" fill="none" stroke-linecap="round"
+                        stroke-dasharray="{{ (metrics.ai_adoption_rate / 100 * 597) }} 597"
+                        transform="rotate(-90 110 110)"></circle>
+            </svg>
+            <div class="progress-circle-text">
+                <div class="progress-circle-value gradient-text">{{ metrics.ai_adoption_rate }}%</div>
+                <div class="progress-circle-label">AI Adoption</div>
+            </div>
+        </div>
+        <div class="text-center">
+            {% if metrics.trend_change > 0 %}
+            <span class="metric-change positive">↑ {{ metrics.trend_change }}%</span>
+            {% elif metrics.trend_change < 0 %}
+            <span class="metric-change negative">↓ {{ metrics.trend_change }}%</span>
+            {% else %}
+            <span class="metric-change">→ 0%</span>
+            {% endif %}
+            <div class="text-muted small mt-2">vs previous month</div>
+        </div>
+    </div>
+
+    <!-- ROI Readiness -->
+    <div class="metric-card gradient-purple">
+        <div class="progress-circle-container">
+            <svg class="progress-circle" width="220" height="220">
+                <defs>
+                    <linearGradient id="gradient-roi" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <circle class="progress-circle-bg" cx="110" cy="110" r="95" stroke-width="16"></circle>
+                <circle class="progress-circle-fill" cx="110" cy="110" r="95" stroke="url(#gradient-roi)"
+                        stroke-width="16" fill="none" stroke-linecap="round"
+                        stroke-dasharray="{{ (metrics.roi_readiness / 100 * 597) }} 597"
+                        transform="rotate(-90 110 110)"></circle>
+            </svg>
+            <div class="progress-circle-text">
+                <div class="progress-circle-value gradient-text-purple">{{ metrics.roi_readiness }}%</div>
+                <div class="progress-circle-label">ROI Readiness</div>
+            </div>
+        </div>
+        <div class="text-center">
+            <div class="text-muted small mt-2">Business value measurement capability</div>
+        </div>
+    </div>
+
+    <!-- Talent Readiness -->
+    <div class="metric-card gradient-teal">
+        <div class="progress-circle-container">
+            <svg class="progress-circle" width="220" height="220">
+                <defs>
+                    <linearGradient id="gradient-talent" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#14b8a6;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <circle class="progress-circle-bg" cx="110" cy="110" r="95" stroke-width="16"></circle>
+                <circle class="progress-circle-fill" cx="110" cy="110" r="95" stroke="url(#gradient-talent)"
+                        stroke-width="16" fill="none" stroke-linecap="round"
+                        stroke-dasharray="{{ (metrics.talent_readiness / 100 * 597) }} 597"
+                        transform="rotate(-90 110 110)"></circle>
+            </svg>
+            <div class="progress-circle-text">
+                <div class="progress-circle-value gradient-text">{{ metrics.talent_readiness }}%</div>
+                <div class="progress-circle-label">Talent Readiness</div>
+            </div>
+        </div>
+        <div class="text-center">
+            <div class="text-muted small mt-2">Workforce AI literacy level</div>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row: Metric Cards -->
+<div class="dashboard-grid-3 mb-6">
+    <!-- AI Velocity -->
+    <div class="metric-card">
+        <div class="metric-header">
+            <span class="metric-icon">📈</span>
+            <h4 class="metric-label">AI Velocity</h4>
+        </div>
+        <div class="metric-value gradient-cyan">
+            {% if metrics.ai_velocity > 0 %}+{% endif %}{{ metrics.ai_velocity }}%
+        </div>
+        <div class="text-center">
+            {% if metrics.ai_velocity > 0 %}
+            <span class="metric-change positive">↑ Accelerating</span>
+            {% elif metrics.ai_velocity < 0 %}
+            <span class="metric-change negative">↓ Decelerating</span>
+            {% else %}
+            <span class="metric-change">→ Stable</span>
+            {% endif %}
+            <div class="text-muted small mt-2">Month-over-month improvement rate</div>
+        </div>
+    </div>
+
+    <!-- Risk Score -->
+    <div class="metric-card">
+        <div class="metric-header">
+            <span class="metric-icon">🛡️</span>
+            <h4 class="metric-label">Risk Score</h4>
+        </div>
+        {% if metrics.risk_score < 30 %}
+        <div class="metric-value gradient-teal">{{ metrics.risk_score }}</div>
+        <span class="badge bg-success">Low Risk</span>
+        {% elif metrics.risk_score < 60 %}
+        <div class="metric-value gradient-cyan">{{ metrics.risk_score }}</div>
+        <span class="badge bg-warning">Medium Risk</span>
+        {% else %}
+        <div class="metric-value gradient-purple">{{ metrics.risk_score }}</div>
+        <span class="badge bg-danger">High Risk</span>
+        {% endif %}
+        <div class="text-center">
+            <div class="text-muted small mt-2">Security & governance readiness (lower is better)</div>
+        </div>
+    </div>
+
+    <!-- Innovation Index -->
+    <div class="metric-card">
+        <div class="metric-header">
+            <span class="metric-icon">💡</span>
+            <h4 class="metric-label">Innovation Index</h4>
+        </div>
+        <div class="metric-value gradient-purple">{{ metrics.innovation_index }}</div>
+        <div class="text-center">
+            {% if metrics.innovation_index >= 70 %}
+            <span class="badge bg-success">High Innovation</span>
+            {% elif metrics.innovation_index >= 40 %}
+            <span class="badge bg-info">Moderate Innovation</span>
+            {% else %}
+            <span class="badge bg-warning">Early Stage</span>
+            {% endif %}
+            <div class="text-muted small mt-2">New use case exploration rate</div>
+        </div>
+    </div>
+</div>
+
+<!-- Metrics Trend Chart -->
+{% if metrics_plot %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>AI Readiness Trend</h5>
+            </div>
+            <div class="card-body">
+                <div id="metricsChart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- Existing Dashboard Content -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>Take Assessment</h5>
+            </div>
+            <div class="card-body">
+                <p>Complete your monthly assessment:</p>
+                <p class="text-muted small">Choose <strong>Wizard Mode</strong> for guided questions or <strong>Self-Select</strong> to choose your own levels.</p>
+
+                <h6 class="mt-3">Wizard Mode (Recommended)</h6>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('wizard_assessment', role_type='builder') }}" class="btn btn-primary">
+                        Builder Wizard
+                    </a>
+                    <a href="{{ url_for('wizard_assessment', role_type='business_user') }}" class="btn btn-success">
+                        Business User Wizard
+                    </a>
+                    <a href="{{ url_for('wizard_assessment', role_type='manager') }}" class="btn btn-warning">
+                        Manager Wizard
+                    </a>
+                </div>
+
+                <h6 class="mt-3">Self-Selection Mode</h6>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('new_assessment', role_type='builder') }}" class="btn btn-outline-primary">
+                        Builder Self-Select
+                    </a>
+                    <a href="{{ url_for('new_assessment', role_type='business_user') }}" class="btn btn-outline-success">
+                        Business User Self-Select
+                    </a>
+                    <a href="{{ url_for('new_assessment', role_type='manager') }}" class="btn btn-outline-warning">
+                        Manager Self-Select
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Assessments</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_assessments %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Role</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in recent_assessments %}
+                        <tr>
+                            <td>{{ assessment[0] }}</td>
+                            <td>{{ assessment[1].replace('_', ' ').title() }}</td>
+                            <td>{{ assessment[2] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">No assessments yet. Take your first assessment above!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Company OARS History</h5>
+            </div>
+            <div class="card-body">
+                {% if oars_history %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Overall OARS</th>
+                            <th>Builders Avg</th>
+                            <th>Business Users Avg</th>
+                            <th>Managers Avg</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in oars_history %}
+                        <tr>
+                            <td>{{ row[0] }}</td>
+                            <td><strong>{{ "%.2f"|format(row[1]) }}</strong></td>
+                            <td>{{ "%.2f"|format(row[2]) if row[2] else 'N/A' }}</td>
+                            <td>{{ "%.2f"|format(row[3]) if row[3] else 'N/A' }}</td>
+                            <td>{{ "%.2f"|format(row[4]) if row[4] else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="mt-3">
+                    <a href="{{ url_for('trends') }}" class="btn btn-primary">View Trends</a>
+                </div>
+                {% else %}
+                <p class="text-muted">No historical data yet. Complete assessments to see trends over time.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Heatmaps</h5>
+            </div>
+            <div class="card-body">
+                <p>View category performance heatmaps by role:</p>
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('heatmap', role_type='builder') }}" class="btn btn-outline-primary">
+                        Builder Heatmap
+                    </a>
+                    <a href="{{ url_for('heatmap', role_type='business_user') }}" class="btn btn-outline-success">
+                        Business User Heatmap
+                    </a>
+                    <a href="{{ url_for('heatmap', role_type='manager') }}" class="btn btn-outline-warning">
+                        Manager Heatmap
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if metrics_plot %}
+<script>
+    // Render metrics trend chart
+    var metricsData = {{ metrics_plot|safe }};
+    Plotly.newPlot('metricsChart', metricsData.data, metricsData.layout, {responsive: true});
+</script>
+{% endif %}
+{% endblock %}

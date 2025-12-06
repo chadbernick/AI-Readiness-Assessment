@@ -1,0 +1,110 @@
+================================================================================
+        AI READINESS ASSESSMENT TOOL - START HERE
+================================================================================
+
+Welcome! You have a fully functional AI readiness assessment tool.
+
+FASTEST WAY TO GET STARTED (5 minutes):
+----------------------------------------
+
+1. Open terminal in this directory
+
+2. Run the automated setup:
+   ./setup.sh
+
+3. Activate the environment:
+   conda activate ai_readiness
+
+4. Create sample data for testing:
+   python create_sample_data.py
+
+5. Start the application:
+   python app.py
+
+6. Open your browser to:
+   http://localhost:5000
+
+7. Login with sample credentials:
+   Email: john.builder@acme.com
+   Password: password123
+
+   OR as PE Admin:
+   Email: admin@pe-firm.com
+   Password: password123
+
+
+WHAT YOU'LL SEE:
+----------------
+- Landing page with overview
+- Dashboard with assessment options
+- Interactive assessment forms for 3 roles
+- Heatmap visualizations
+- Trend charts over time
+- PE admin portfolio view
+
+
+PROJECT FILES:
+--------------
+📖 QUICKSTART.md           - Detailed 5-minute setup guide
+📖 README.md               - Complete documentation
+📖 PROJECT_SUMMARY.md      - Technical overview
+📖 IMPLEMENTATION_COMPLETE.md - What was built
+
+🔧 app.py                  - Main application
+🔧 rubric_config.py       - Assessment rubrics
+🔧 schema.sql             - Database schema
+🔧 setup.sh               - Automated setup script
+
+
+QUICK COMMANDS:
+---------------
+Start app:     python app.py
+Stop app:      Press Ctrl+C
+Reset DB:      rm ai_readiness.db && python -c "from app import init_db; init_db()"
+Add samples:   python create_sample_data.py
+
+
+FEATURES:
+---------
+✓ 3 assessment dimensions (Builders, Business, Managers)
+✓ 24 assessment categories
+✓ L0-L4 behavior-based scoring
+✓ Evidence tracking with links
+✓ Monthly progress tracking
+✓ Interactive heatmaps
+✓ Trend visualizations
+✓ OARS (Organization AI Readiness Score)
+✓ PE admin portfolio view
+✓ Company segregation by email domain
+
+
+CUSTOMIZATION:
+--------------
+Edit rubrics:     rubric_config.py
+Change weights:   rubric_config.py (DIMENSION_WEIGHTS)
+Update UI:        templates/*.html
+Style changes:    static/css/style.css
+
+
+PRODUCTION DEPLOYMENT:
+----------------------
+See README.md section "Deployment" for:
+- Self-hosted server setup
+- SSH deployment
+- Systemd service configuration
+- Security hardening
+
+
+NEED HELP?
+----------
+Check the documentation files:
+1. QUICKSTART.md - Fast setup
+2. README.md - Full documentation
+3. PROJECT_SUMMARY.md - Technical details
+
+All users created by create_sample_data.py use password: password123
+
+
+================================================================================
+                        READY TO GO! RUN ./setup.sh
+================================================================================

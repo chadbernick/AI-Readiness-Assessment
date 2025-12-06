@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Modern Dashboard - AI Readiness Assessment{% endblock %}
+
+{% block extra_css %}
+<!-- Use modern-style.css instead of style.css -->
+<style>
+  /* SVG Gradient Definitions for Circular Progress */
+  .svg-gradients {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- SVG Gradient Definitions -->
+<svg class="svg-gradients">
+  <defs>
+    <linearGradient id="gradient-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed"/>
+      <stop offset="100%" style="stop-color:#ff1b6b"/>
+    </linearGradient>
+    <linearGradient id="gradient-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0ea5e9"/>
+      <stop offset="100%" style="stop-color:#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="gradient-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10b981"/>
+      <stop offset="100%" style="stop-color:#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="gradient-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff1b6b"/>
+      <stop offset="100%" style="stop-color:#ff6b9d"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- Page Header -->
+<div class="mb-8">
+  <h1 class="text-gradient">{{ company[0] }}</h1>
+  <p class="text-secondary">Domain: {{ company[1] }}</p>
+</div>
+
+<!-- Key Metrics Grid -->
+<div class="dashboard-grid-4 mb-8">
+  <!-- Overall OARS Score -->
+  <div class="metric-card gradient-purple">
+    <div class="metric-value">{{ "%.1f"|format(latest_oars) if latest_oars else "N/A" }}</div>
+    <div class="metric-label">Overall OARS</div>
+    {% if oars_change %}
+    <div class="metric-change {{ 'positive' if oars_change > 0 else 'negative' }}">
+      {{ "+" if oars_change > 0 else "" }}{{ "%.1f"|format(oars_change) }} from last month
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Builder Average -->
+  <div class="metric-card gradient-blue">
+    <div class="metric-value">{{ "%.1f"|format(builder_avg) if builder_avg else "N/A" }}</div>
+    <div class="metric-label">Builder Avg</div>
+  </div>
+
+  <!-- Business User Average -->
+  <div class="metric-card gradient-green">
+    <div class="metric-value">{{ "%.1f"|format(business_avg) if business_avg else "N/A" }}</div>
+    <div class="metric-label">Business User Avg</div>
+  </div>
+
+  <!-- Manager Average -->
+  <div class="metric-card gradient-orange">
+    <div class="metric-value">{{ "%.1f"|format(manager_avg) if manager_avg else "N/A" }}</div>
+    <div class="metric-label">Manager Avg</div>
+  </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="dashboard-grid-3 mb-8">
+  <!-- Take Assessment Card -->
+  <div class="card">
+    <div class="card-header">
+      <h5>Take Assessment</h5>
+    </div>
+    <div class="card-body">
+      <p class="text-secondary mb-4">Complete your monthly assessment</p>
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('new_assessment', role_type='builder') }}" class="btn btn-outline-primary">
+          Builder Assessment
+        </a>
+        <a href="{{ url_for('new_assessment', role_type='business_user') }}" class="btn btn-outline-success">
+          Business User Assessment
+        </a>
+        <a href="{{ url_for('new_assessment', role_type='manager') }}" class="btn btn-outline-warning">
+          Manager Assessment
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Builder Progress Circle -->
+  <div class="card text-center">
+    <div class="card-header">
+      <h5>Builder Performance</h5>
+    </div>
+    <div class="card-body">
+      {% if builder_avg %}
+      <div class="progress-circle" style="margin: 20px auto;">
+        <svg width="180" height="180">
+          <circle class="progress-circle-bg" cx="90" cy="90" r="75"></circle>
+          <circle class="progress-circle-fill gradient-purple"
+            cx="90" cy="90" r="75"
+            stroke-dasharray="471"
+            stroke-dashoffset="{{ 471 * (1 - (builder_avg / 4)) }}"
+            stroke="url(#gradient-purple)"></circle>
+        </svg>
+        <div class="progress-circle-text">
+          <div class="progress-circle-value">{{ "%.1f"|format(builder_avg) }}</div>
+          <div class="progress-circle-label">Score</div>
+        </div>
+      </div>
+      <span class="badge {{ 'bg-success' if builder_avg >= 2.8 else 'bg-warning' }}">
+        {{ "Passing" if builder_avg >= 2.8 else "Below Threshold" }}
+      </span>
+      {% else %}
+      <p class="text-muted">No assessment data yet</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Business User Progress Circle -->
+  <div class="card text-center">
+    <div class="card-header">
+      <h5>Business User Performance</h5>
+    </div>
+    <div class="card-body">
+      {% if business_avg %}
+      <div class="progress-circle" style="margin: 20px auto;">
+        <svg width="180" height="180">
+          <circle class="progress-circle-bg" cx="90" cy="90" r="75"></circle>
+          <circle class="progress-circle-fill gradient-blue"
+            cx="90" cy="90" r="75"
+            stroke-dasharray="471"
+            stroke-dashoffset="{{ 471 * (1 - (business_avg / 4)) }}"
+            stroke="url(#gradient-blue)"></circle>
+        </svg>
+        <div class="progress-circle-text">
+          <div class="progress-circle-value">{{ "%.1f"|format(business_avg) }}</div>
+          <div class="progress-circle-label">Score</div>
+        </div>
+      </div>
+      <span class="badge {{ 'bg-success' if business_avg >= 2.6 else 'bg-warning' }}">
+        {{ "Passing" if business_avg >= 2.6 else "Below Threshold" }}
+      </span>
+      {% else %}
+      <p class="text-muted">No assessment data yet</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Assessments Table -->
+<div class="card mb-8">
+  <div class="card-header">
+    <h5>Recent Assessments</h5>
+  </div>
+  <div class="card-body">
+    {% if recent_assessments %}
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Role</th>
+          <th>Submitted</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for assessment in recent_assessments %}
+        <tr>
+          <td><strong>{{ assessment[0] }}</strong></td>
+          <td>{{ assessment[1].replace('_', ' ').title() }}</td>
+          <td class="text-muted">{{ assessment[2] }}</td>
+          <td>
+            <span class="badge bg-success">Complete</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No assessments yet. Take your first assessment above!</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- OARS History -->
+<div class="card mb-8">
+  <div class="card-header">
+    <h5>OARS Score History</h5>
+  </div>
+  <div class="card-body">
+    {% if oars_history %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Overall OARS</th>
+          <th>Builders</th>
+          <th>Business Users</th>
+          <th>Managers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in oars_history %}
+        <tr>
+          <td><strong>{{ row[0] }}</strong></td>
+          <td>
+            <span class="text-gradient" style="font-size: 1.1rem; font-weight: 600;">
+              {{ "%.2f"|format(row[1]) }}
+            </span>
+          </td>
+          <td>{{ "%.2f"|format(row[2]) if row[2] else 'N/A' }}</td>
+          <td>{{ "%.2f"|format(row[3]) if row[3] else 'N/A' }}</td>
+          <td>{{ "%.2f"|format(row[4]) if row[4] else 'N/A' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="mt-4">
+      <a href="{{ url_for('trends') }}" class="btn btn-primary">View Trends</a>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+      No historical data yet. Complete assessments to see trends over time.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Heatmaps Section -->
+<div class="card">
+  <div class="card-header">
+    <h5>Category Heatmaps</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-secondary mb-4">View detailed category performance by role</p>
+    <div class="btn-group">
+      <a href="{{ url_for('heatmap', role_type='builder') }}" class="btn btn-outline-primary">
+        Builder Heatmap
+      </a>
+      <a href="{{ url_for('heatmap', role_type='business_user') }}" class="btn btn-outline-success">
+        Business User Heatmap
+      </a>
+      <a href="{{ url_for('heatmap', role_type='manager') }}" class="btn btn-outline-warning">
+        Manager Heatmap
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animate circular progress on load
+document.addEventListener('DOMContentLoaded', function() {
+  const circles = document.querySelectorAll('.progress-circle-fill');
+
+  circles.forEach(circle => {
+    const finalOffset = circle.getAttribute('stroke-dashoffset');
+    const circumference = circle.getAttribute('stroke-dasharray');
+
+    // Start from full
+    circle.style.strokeDashoffset = circumference;
+
+    // Animate to final value
+    setTimeout(() => {
+      circle.style.transition = 'stroke-dashoffset 1s ease-out';
+      circle.style.strokeDashoffset = finalOffset;
+    }, 100);
+  });
+});
+</script>
+{% endblock %}

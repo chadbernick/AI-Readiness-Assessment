@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role_type.replace('_', ' ').title() }} Assessment{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>{{ role_type.replace('_', ' ').title() }} Assessment</h2>
+        <p class="text-muted">Month: {{ current_month }}</p>
+        <p>Rate yourself on each category using the L0-L4 scale. Provide evidence where possible.</p>
+    </div>
+</div>
+
+<form id="assessmentForm">
+    <input type="hidden" name="role_type" value="{{ role_type }}">
+    <input type="hidden" name="assessment_month" value="{{ current_month }}">
+
+    {% for category, config in rubric.items() %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>{{ category }} (Weight: {{ "%.0f"|format(config.weight * 100) }}%)</h5>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label"><strong>Select Score:</strong></label>
+                {% for level, description in config.levels.items() %}
+                <div class="form-check">
+                    <input class="form-check-input" type="radio"
+                           name="score_{{ category }}"
+                           id="score_{{ category }}_{{ level }}"
+                           value="{{ level }}"
+                           required>
+                    <label class="form-check-label" for="score_{{ category }}_{{ level }}">
+                        <strong>L{{ level }}:</strong> {{ description }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label for="evidence_{{ category }}" class="form-label">Evidence / Notes (optional)</label>
+                <textarea class="form-control" id="evidence_{{ category }}"
+                          name="evidence_{{ category }}" rows="2"
+                          placeholder="Describe evidence: PRs, dashboards, documents, etc."></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="links_{{ category }}" class="form-label">Evidence Links (optional, one per line)</label>
+                <textarea class="form-control" id="links_{{ category }}"
+                          name="links_{{ category }}" rows="2"
+                          placeholder="https://github.com/...&#10;https://docs.company.com/..."></textarea>
+            </div>
+
+            <small class="text-muted">Evidence examples: {{ config.evidence_examples }}</small>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-grid gap-2 mb-5">
+        <button type="submit" class="btn btn-primary btn-lg">Submit Assessment</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+<div id="successMessage" class="alert alert-success d-none" role="alert">
+    Assessment submitted successfully! Redirecting...
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('assessmentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const roleType = formData.get('role_type');
+    const assessmentMonth = formData.get('assessment_month');
+
+    // Build scores object
+    const scores = {};
+    const categories = {{ rubric.keys() | list | tojson }};
+
+    for (const category of categories) {
+        const scoreRadios = document.getElementsByName('score_' + category);
+        let selectedScore = null;
+        for (const radio of scoreRadios) {
+            if (radio.checked) {
+                selectedScore = parseInt(radio.value);
+                break;
+            }
+        }
+
+        if (selectedScore === null) {
+            alert('Please select a score for: ' + category);
+            return;
+        }
+
+        const evidenceText = document.getElementById('evidence_' + category).value;
+        const linksText = document.getElementById('links_' + category).value;
+        const evidenceLinks = linksText.split('\n').filter(l => l.trim().length > 0);
+
+        scores[category] = {
+            score: selectedScore,
+            evidence_text: evidenceText,
+            evidence_links: evidenceLinks
+        };
+    }
+
+    // Submit via AJAX
+    const response = await fetch('{{ url_for("submit_assessment") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            role_type: roleType,
+            assessment_month: assessmentMonth,
+            scores: scores
+        })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+        document.getElementById('successMessage').classList.remove('d-none');
+        setTimeout(() => {
+            window.location.href = '{{ url_for("dashboard") }}';
+        }, 2000);
+    } else {
+        alert('Error submitting assessment: ' + (result.error || 'Unknown error'));
+    }
+});
+</script>
+{% endblock %}

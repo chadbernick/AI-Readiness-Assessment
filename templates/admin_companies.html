@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolio Companies - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Portfolio Companies Overview</h2>
+        <p class="text-muted">
+            {% if is_cterminal_admin %}
+            CTerminal PE Admin View - All portfolio companies and subdomains
+            {% else %}
+            PE Admin View - All companies in portfolio
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        {% if is_cterminal_admin %}
+            <!-- Grouped view for cterminal.com users -->
+            {% for parent_domain, domain_companies in grouped_companies.items() %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5>{{ parent_domain|upper }}</h5>
+                    <small>{{ domain_companies|length }} {{ 'subdomain' if domain_companies|length > 1 and parent_domain == 'cterminal.com' else 'company' }}{{ 's' if domain_companies|length != 1 else '' }}</small>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Domain</th>
+                                <th>Latest OARS</th>
+                                <th>Assessment Month</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for company in domain_companies %}
+                            <tr>
+                                <td><strong>{{ company[1] }}</strong></td>
+                                <td>
+                                    {{ company[2] }}
+                                    {% if company[2].endswith('.cterminal.com') %}
+                                    <span class="badge bg-info">Subdomain</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if company[3] %}
+                                    <span class="badge bg-{{ 'success' if company[3] >= 3.0 else ('warning' if company[3] >= 2.0 else 'danger') }}">
+                                        {{ "%.2f"|format(company[3]) }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">No data</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ company[4] if company[4] else 'N/A' }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin_company_detail', company_id=company[0]) }}"
+                                       class="btn btn-sm btn-primary">View Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Standard view for other PE admins -->
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Domain</th>
+                                <th>Latest OARS</th>
+                                <th>Assessment Month</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for company in companies %}
+                            <tr>
+                                <td><strong>{{ company[1] }}</strong></td>
+                                <td>{{ company[2] }}</td>
+                                <td>
+                                    {% if company[3] %}
+                                    <span class="badge bg-{{ 'success' if company[3] >= 3.0 else ('warning' if company[3] >= 2.0 else 'danger') }}">
+                                        {{ "%.2f"|format(company[3]) }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">No data</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ company[4] if company[4] else 'N/A' }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin_company_detail', company_id=company[0]) }}"
+                                       class="btn btn-sm btn-primary">View Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-8 mx-auto text-center">
+        <h1 class="display-4">AI Readiness Assessment</h1>
+        <p class="lead mt-4">
+            Comprehensive AI maturity assessment for organizations across three critical dimensions:
+        </p>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Builders</h5>
+                        <p class="card-text">Engineers, data scientists, ML/MLOps specialists, and applied researchers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Business Users</h5>
+                        <p class="card-text">Analysts, sales/CS, operations, finance, and marketing professionals</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Managers</h5>
+                        <p class="card-text">Engineering, product, data, security leaders, and shared services</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">Get Started</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">Sign In</a>
+        </div>
+
+        <div class="mt-5">
+            <h3>Features</h3>
+            <ul class="list-unstyled mt-3">
+                <li>L0-L4 behavior-based scoring across multiple categories</li>
+                <li>Evidence-linked assessments with artifact tracking</li>
+                <li>Monthly tracking to visualize progress over time</li>
+                <li>Heatmap visualizations for team performance</li>
+                <li>Organization AI Readiness Score (OARS)</li>
+                <li>Company-segregated dashboards via email domain</li>
+                <li>PE admin view for portfolio oversight</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

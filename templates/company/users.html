@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - {{ company[0] }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        border-radius: 12px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        color: var(--color-text-muted, #94a3b8);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 0.5rem;
+    }
+
+    .users-table-container {
+        background: rgba(37, 40, 55, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        border-radius: 12px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        overflow-x: auto;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .users-table thead {
+        border-bottom: 2px solid rgba(51, 65, 85, 0.5);
+    }
+
+    .users-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--color-text-secondary, #cbd5e1);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .users-table td {
+        padding: 1rem;
+        color: var(--color-text-primary, #f8fafc);
+        border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+    }
+
+    .users-table tbody tr:hover {
+        background: rgba(139, 92, 246, 0.05);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-badge-active {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-badge-disabled {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: rgba(139, 92, 246, 0.15);
+        color: #a78bfa;
+        border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .role-badge-company-admin {
+        background: rgba(6, 182, 212, 0.15);
+        color: #06b6d4;
+        border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-action {
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-right: 0.5rem;
+    }
+
+    .btn-gradient-purple {
+        background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+        color: white;
+    }
+
+    .btn-gradient-purple:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-success {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-success:hover {
+        background: rgba(34, 197, 94, 0.3);
+    }
+
+    .filters-container {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-secondary, #cbd5e1);
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        background: rgba(37, 40, 55, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        color: var(--color-text-primary, #f8fafc);
+        font-size: 0.875rem;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .company-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: rgba(139, 92, 246, 0.2);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 8px;
+        color: #a78bfa;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="company-badge">{{ company[0] }}</div>
+
+<div class="page-header">
+    <h1 class="page-title">User Management</h1>
+    <a href="{{ url_for('company_invite_user') }}" class="btn btn-gradient-purple">
+        <i class="bi bi-person-plus"></i> Invite User
+    </a>
+</div>
+
+<!-- User Statistics -->
+<div class="user-stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.active }}</div>
+        <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.company_admins }}</div>
+        <div class="stat-label">Company Admins</div>
+    </div>
+</div>
+
+<!-- Filters -->
+<form method="GET" action="{{ url_for('company_users') }}">
+    <div class="filters-container">
+        <div class="filter-group">
+            <label class="filter-label">System Role</label>
+            <select name="role" class="filter-select" onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                <option value="company_admin" {% if filters.role == 'company_admin' %}selected{% endif %}>Company Admin</option>
+                <option value="user" {% if filters.role == 'user' %}selected{% endif %}>User</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select name="status" class="filter-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="disabled" {% if filters.status == 'disabled' %}selected{% endif %}>Disabled</option>
+            </select>
+        </div>
+        {% if filters.role or filters.status %}
+        <div class="filter-group">
+            <label class="filter-label">&nbsp;</label>
+            <a href="{{ url_for('company_users') }}" class="btn btn-action btn-gradient-purple">Clear Filters</a>
+        </div>
+        {% endif %}
+    </div>
+</form>
+
+<!-- Users Table -->
+<div class="users-table-container">
+    <table class="users-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>System Role</th>
+                <th>Assessment Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user[1] }} {{ user[2] }}</td>
+                <td>{{ user[3] }}</td>
+                <td>
+                    {% if user[5] == 'company_admin' %}
+                    <span class="role-badge role-badge-company-admin">Company Admin</span>
+                    {% else %}
+                    <span class="role-badge">User</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user[6] %}
+                    <span style="text-transform: capitalize;">{{ user[6].replace('_', ' ') }}</span>
+                    {% else %}
+                    <span style="color: #94a3b8;">N/A</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user[7] == 'active' %}
+                    <span class="status-badge status-badge-active">Active</span>
+                    {% elif user[7] == 'disabled' %}
+                    <span class="status-badge status-badge-disabled">Disabled</span>
+                    {% else %}
+                    <span class="status-badge">{{ user[7] }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user[9] %}
+                    {{ user[9][:10] }}
+                    {% else %}
+                    <span style="color: #94a3b8;">Never</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user[0] != session.user_id %}
+                        {% if user[7] == 'active' %}
+                        <form method="POST" action="{{ url_for('company_disable_user', user_id=user[0]) }}" style="display: inline;">
+                            <button type="submit" class="btn-action btn-danger" onclick="return confirm('Disable this user?')">
+                                Disable
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('company_enable_user', user_id=user[0]) }}" style="display: inline;">
+                            <button type="submit" class="btn-action btn-success">
+                                Enable
+                            </button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                    <span style="color: #94a3b8; font-style: italic;">You</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: #94a3b8; padding: 2rem;">
+                    No users found matching your filters
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

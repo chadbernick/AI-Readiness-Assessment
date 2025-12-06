@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role_type.replace('_', ' ').title() }} Assessment Wizard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern-style.css') }}">
+<style>
+.wizard-container {
+    max-width: 800px;
+    margin: 2rem auto;
+}
+
+.wizard-progress {
+    margin-bottom: 2rem;
+}
+
+.wizard-progress-bar {
+    height: 8px;
+    background: var(--color-bg-secondary, #1e293b);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.wizard-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed 0%, #06b6d4 100%);
+    transition: width 0.3s ease;
+}
+
+.wizard-progress-text {
+    text-align: center;
+    margin-top: 0.5rem;
+    color: var(--color-text-secondary, #94a3b8);
+}
+
+.wizard-step {
+    display: none;
+}
+
+.wizard-step.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.question-card {
+    background: var(--color-bg-secondary, #1e293b);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.question-text {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text-primary, #f1f5f9);
+    margin-bottom: 1.5rem;
+}
+
+.question-number {
+    color: var(--color-accent-primary, #8b5cf6);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.option-card {
+    background: var(--color-bg-tertiary, #334155);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.option-card:hover {
+    border-color: var(--color-accent-primary, #8b5cf6);
+    transform: translateX(4px);
+}
+
+.option-card.selected {
+    border-color: var(--color-accent-primary, #8b5cf6);
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
+}
+
+.option-card input[type="radio"] {
+    margin-right: 1rem;
+}
+
+.option-text {
+    color: var(--color-text-primary, #f1f5f9);
+}
+
+.level-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+.level-0 { background: var(--color-level-0, #ef4444); }
+.level-1 { background: var(--color-level-1, #f59e0b); }
+.level-2 { background: var(--color-level-2, #eab308); }
+.level-3 { background: var(--color-level-3, #06b6d4); }
+.level-4 { background: var(--color-level-4, #8b5cf6); }
+
+.wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.btn-wizard {
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-wizard-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+    color: white;
+}
+
+.btn-wizard-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(124, 58, 237, 0.3);
+}
+
+.btn-wizard-secondary {
+    background: var(--color-bg-secondary, #1e293b);
+    color: var(--color-text-primary, #f1f5f9);
+}
+
+.btn-wizard-secondary:hover {
+    background: var(--color-bg-tertiary, #334155);
+}
+
+.category-header {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
+    border-left: 4px solid var(--color-accent-primary, #8b5cf6);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.category-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary, #f1f5f9);
+}
+
+.category-description {
+    color: var(--color-text-secondary, #94a3b8);
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wizard-container">
+    <div class="wizard-progress">
+        <div class="wizard-progress-bar">
+            <div class="wizard-progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="wizard-progress-text">
+            <span id="currentStep">0</span> of <span id="totalSteps">0</span> questions
+        </div>
+    </div>
+
+    <form id="wizardForm">
+        <input type="hidden" name="role_type" value="{{ role_type }}">
+        <input type="hidden" name="assessment_month" value="{{ current_month }}">
+
+        {% set question_index = namespace(value=0) %}
+        {% for category, category_questions in questions.items() %}
+            {% for question in category_questions %}
+                {% set question_index.value = question_index.value + 1 %}
+                <div class="wizard-step" data-category="{{ category }}" data-step="{{ question_index.value }}">
+                    <div class="category-header">
+                        <div class="category-name">{{ category }}</div>
+                        <div class="category-description">Question {{ loop.index }} of {{ category_questions|length }} in this category</div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-number">QUESTION {{ question_index.value }}</div>
+                        <div class="question-text">{{ question.question }}</div>
+
+                        {% for option in question.options %}
+                        <label class="option-card" data-points="{{ option.points }}">
+                            <input type="radio"
+                                   name="question_{{ category }}_{{ loop.index0 }}"
+                                   value="{{ option.points }}"
+                                   required>
+                            <span class="option-text">{{ option.text }}</span>
+                            <span class="level-badge level-{{ option.points }}">L{{ option.points }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="wizard-actions">
+            <button type="button" class="btn-wizard btn-wizard-secondary" id="prevBtn" style="display: none;">
+                ← Previous
+            </button>
+            <button type="button" class="btn-wizard btn-wizard-primary" id="nextBtn">
+                Next →
+            </button>
+            <button type="submit" class="btn-wizard btn-wizard-primary" id="submitBtn" style="display: none;">
+                Submit Assessment
+            </button>
+        </div>
+    </form>
+</div>
+
+<div id="successMessage" class="alert alert-success d-none" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+    Assessment submitted successfully! Redirecting...
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStep = 1;
+let totalSteps = document.querySelectorAll('.wizard-step').length;
+let answers = {};
+
+document.getElementById('totalSteps').textContent = totalSteps;
+
+// Initialize
+showStep(1);
+
+// Add click handlers to option cards
+document.querySelectorAll('.option-card').forEach(card => {
+    card.addEventListener('click', function() {
+        const radio = this.querySelector('input[type="radio"]');
+        radio.checked = true;
+
+        // Remove selected class from siblings
+        this.parentElement.querySelectorAll('.option-card').forEach(c => {
+            c.classList.remove('selected');
+        });
+
+        // Add selected class to this card
+        this.classList.add('selected');
+
+        // Auto-advance after selection (optional - comment out if you want manual next)
+        setTimeout(() => {
+            if (currentStep < totalSteps) {
+                nextStep();
+            }
+        }, 300);
+    });
+});
+
+// Next button
+document.getElementById('nextBtn').addEventListener('click', nextStep);
+
+// Previous button
+document.getElementById('prevBtn').addEventListener('click', prevStep);
+
+function showStep(step) {
+    const steps = document.querySelectorAll('.wizard-step');
+    steps.forEach((s, index) => {
+        s.classList.remove('active');
+        if (index === step - 1) {
+            s.classList.add('active');
+        }
+    });
+
+    // Update progress
+    const progress = (step / totalSteps) * 100;
+    document.getElementById('progressBar').style.width = progress + '%';
+    document.getElementById('currentStep').textContent = step;
+
+    // Show/hide navigation buttons
+    document.getElementById('prevBtn').style.display = step > 1 ? 'block' : 'none';
+    document.getElementById('nextBtn').style.display = step < totalSteps ? 'block' : 'none';
+    document.getElementById('submitBtn').style.display = step === totalSteps ? 'block' : 'none';
+}
+
+function nextStep() {
+    // Validate current step
+    const currentStepEl = document.querySelector('.wizard-step.active');
+    const radio = currentStepEl.querySelector('input[type="radio"]:checked');
+
+    if (!radio) {
+        alert('Please select an option before continuing');
+        return;
+    }
+
+    if (currentStep < totalSteps) {
+        currentStep++;
+        showStep(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function prevStep() {
+    if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') {
+        prevStep();
+    } else if (e.key === 'ArrowRight') {
+        const currentStepEl = document.querySelector('.wizard-step.active');
+        const radio = currentStepEl.querySelector('input[type="radio"]:checked');
+        if (radio) {
+            nextStep();
+        }
+    }
+});
+
+// Form submission
+document.getElementById('wizardForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const roleType = formData.get('role_type');
+    const assessmentMonth = formData.get('assessment_month');
+
+    // Collect answers by category
+    const answersByCategory = {};
+    const steps = document.querySelectorAll('.wizard-step');
+
+    steps.forEach(step => {
+        const category = step.dataset.category;
+        const radio = step.querySelector('input[type="radio"]:checked');
+
+        if (radio) {
+            if (!answersByCategory[category]) {
+                answersByCategory[category] = [];
+            }
+            answersByCategory[category].push(parseInt(radio.value));
+        }
+    });
+
+    // Submit via AJAX
+    const response = await fetch('{{ url_for("submit_wizard_assessment") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            role_type: roleType,
+            assessment_month: assessmentMonth,
+            answers: answersByCategory
+        })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+        document.getElementById('successMessage').classList.remove('d-none');
+        setTimeout(() => {
+            window.location.href = '{{ url_for("dashboard") }}';
+        }, 2000);
+    } else {
+        alert('Error submitting assessment: ' + (result.error || 'Unknown error'));
+    }
+});
+
+// Auto-save to sessionStorage
+setInterval(() => {
+    const formData = new FormData(document.getElementById('wizardForm'));
+    const data = {};
+    for (let [key, value] of formData.entries()) {
+        if (key.startsWith('question_')) {
+            data[key] = value;
+        }
+    }
+    sessionStorage.setItem('wizard_progress_{{ role_type }}', JSON.stringify({
+        step: currentStep,
+        data: data
+    }));
+}, 5000);
+
+// Restore from sessionStorage
+window.addEventListener('load', () => {
+    const saved = sessionStorage.getItem('wizard_progress_{{ role_type }}');
+    if (saved) {
+        const { step, data } = JSON.parse(saved);
+
+        // Restore answers
+        for (let [key, value] of Object.entries(data)) {
+            const radio = document.querySelector(`input[name="${key}"][value="${value}"]`);
+            if (radio) {
+                radio.checked = true;
+                radio.closest('.option-card').classList.add('selected');
+            }
+        }
+
+        // Restore step
+        currentStep = step;
+        showStep(currentStep);
+    }
+});
+</script>
+{% endblock %}

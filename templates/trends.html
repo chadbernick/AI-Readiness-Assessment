@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Trends - AI Readiness Assessment{% endblock %}
+
+{% block content %}
+<!-- Page Header with Gradient -->
+<div class="page-header mb-6">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-gradient mb-2">AI Readiness Trends</h1>
+            <p class="text-secondary mb-0">Track your organization's AI maturity journey over time</p>
+        </div>
+        <div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+                <svg width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Metrics Row -->
+<div class="dashboard-grid-4 mb-6 fade-in">
+    <!-- Current OARS Score Card -->
+    <div class="card">
+        <div class="card-body text-center">
+            <div class="progress-circle-container">
+                <div class="progress-circle">
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                        <defs>
+                            <linearGradient id="gradient-cyan-trends" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="90" cy="90" r="75" stroke-width="14"></circle>
+                        <circle class="progress-circle-fill"
+                                cx="90" cy="90" r="75"
+                                stroke="url(#gradient-cyan-trends)"
+                                stroke-width="14"
+                                stroke-dasharray="471"
+                                stroke-dashoffset="{{ 471 - (metrics.current_oars / 4.0 * 471) }}"></circle>
+                    </svg>
+                    <div class="progress-circle-text">
+                        <div class="progress-circle-value">{{ "%.1f"|format(metrics.current_oars) }}</div>
+                        <div class="progress-circle-label">Current OARS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trend Direction Card -->
+    <div class="metric-card gradient-purple">
+        <div class="metric-icon">
+            {% if metrics.trend_direction == 'up' %}
+            <svg width="48" height="48" fill="#10b981" viewBox="0 0 16 16">
+                <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+            </svg>
+            {% elif metrics.trend_direction == 'down' %}
+            <svg width="48" height="48" fill="#ef4444" viewBox="0 0 16 16">
+                <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+            </svg>
+            {% else %}
+            <svg width="48" height="48" fill="#94a3b8" viewBox="0 0 16 16">
+                <path d="M1 8a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 0 1h-13A.5.5 0 0 1 1 8z"/>
+            </svg>
+            {% endif %}
+        </div>
+        <div class="metric-value gradient-purple">{{ metrics.trend_percentage }}%</div>
+        <div class="metric-label">Trend Direction</div>
+        <div class="metric-change {% if metrics.trend_direction == 'up' %}positive{% elif metrics.trend_direction == 'down' %}negative{% endif %}">
+            {{ metrics.trend_text }}
+        </div>
+    </div>
+
+    <!-- Highest Category Card -->
+    <div class="metric-card gradient-teal">
+        <div class="metric-icon">
+            <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+            </svg>
+        </div>
+        <div class="metric-value gradient-teal">{{ metrics.highest_category.score }}</div>
+        <div class="metric-label">Strongest Category</div>
+        <div class="metric-change positive">{{ metrics.highest_category.name }}</div>
+    </div>
+
+    <!-- Lowest Category Card (Needs Attention) -->
+    <div class="metric-card gradient-pink">
+        <div class="metric-icon">
+            <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            </svg>
+        </div>
+        <div class="metric-value gradient-pink">{{ metrics.lowest_category.score }}</div>
+        <div class="metric-label">Needs Attention</div>
+        <div class="metric-change negative">{{ metrics.lowest_category.name }}</div>
+    </div>
+</div>
+
+<!-- Main Trend Chart -->
+<div class="row mb-6">
+    <div class="col-md-12">
+        <div class="card glassmorphism">
+            <div class="card-header">
+                <h5 class="mb-0">OARS Score Evolution</h5>
+                <p class="text-muted small mb-0 mt-2">Track overall and dimension-specific AI readiness over time</p>
+            </div>
+            <div class="card-body">
+                <div id="trendsChart" style="min-height: 500px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dimension Breakdown Charts -->
+<div class="dashboard-grid-3 mb-6">
+    <!-- Builder Dimension -->
+    <div class="card">
+        <div class="card-header bg-primary">
+            <h5 class="text-white mb-0">Builders</h5>
+            <p class="text-white small mb-0 mt-1" style="opacity: 0.9;">Technical AI implementation</p>
+        </div>
+        <div class="card-body">
+            <div class="progress-circle-container" style="width: 140px; height: 140px;">
+                <div class="progress-circle">
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                        <defs>
+                            <linearGradient id="gradient-builder" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="70" cy="70" r="55" stroke-width="12"></circle>
+                        <circle class="progress-circle-fill"
+                                cx="70" cy="70" r="55"
+                                stroke="url(#gradient-builder)"
+                                stroke-width="12"
+                                stroke-dasharray="345"
+                                stroke-dashoffset="{{ 345 - ((metrics.builder_avg or 0) / 4.0 * 345) }}"></circle>
+                    </svg>
+                    <div class="progress-circle-text">
+                        <div class="progress-circle-value" style="font-size: 1.5rem;">{{ "%.1f"|format(metrics.builder_avg or 0) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <span class="badge bg-info">Weight: 45%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business User Dimension -->
+    <div class="card">
+        <div class="card-header" style="background: var(--gradient-success); color: white;">
+            <h5 class="text-white mb-0">Business Users</h5>
+            <p class="text-white small mb-0 mt-1" style="opacity: 0.9;">AI adoption & usage</p>
+        </div>
+        <div class="card-body">
+            <div class="progress-circle-container" style="width: 140px; height: 140px;">
+                <div class="progress-circle">
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                        <defs>
+                            <linearGradient id="gradient-business" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#14b8a6;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="70" cy="70" r="55" stroke-width="12"></circle>
+                        <circle class="progress-circle-fill"
+                                cx="70" cy="70" r="55"
+                                stroke="url(#gradient-business)"
+                                stroke-width="12"
+                                stroke-dasharray="345"
+                                stroke-dashoffset="{{ 345 - ((metrics.business_avg or 0) / 4.0 * 345) }}"></circle>
+                    </svg>
+                    <div class="progress-circle-text">
+                        <div class="progress-circle-value" style="font-size: 1.5rem;">{{ "%.1f"|format(metrics.business_avg or 0) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <span class="badge bg-success">Weight: 30%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manager Dimension -->
+    <div class="card">
+        <div class="card-header" style="background: var(--gradient-secondary); color: white;">
+            <h5 class="text-white mb-0">Managers</h5>
+            <p class="text-white small mb-0 mt-1" style="opacity: 0.9;">AI leadership & strategy</p>
+        </div>
+        <div class="card-body">
+            <div class="progress-circle-container" style="width: 140px; height: 140px;">
+                <div class="progress-circle">
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                        <defs>
+                            <linearGradient id="gradient-manager" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="70" cy="70" r="55" stroke-width="12"></circle>
+                        <circle class="progress-circle-fill"
+                                cx="70" cy="70" r="55"
+                                stroke="url(#gradient-manager)"
+                                stroke-width="12"
+                                stroke-dasharray="345"
+                                stroke-dashoffset="{{ 345 - ((metrics.manager_avg or 0) / 4.0 * 345) }}"></circle>
+                    </svg>
+                    <div class="progress-circle-text">
+                        <div class="progress-circle-value" style="font-size: 1.5rem;">{{ "%.1f"|format(metrics.manager_avg or 0) }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <span class="badge" style="background: var(--color-accent-secondary);">Weight: 25%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interpretation Guide -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Understanding Your Trends</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-gradient mb-3">Maturity Levels</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-3">
+                                <span class="badge badge-level-0 me-2">L0</span>
+                                <strong>Not Evident (0.0-0.9):</strong> Capability is not present
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge badge-level-1 me-2">L1</span>
+                                <strong>Novice (1.0-1.9):</strong> Basic awareness and occasional use
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge badge-level-2 me-2">L2</span>
+                                <strong>Practitioner (2.0-2.9):</strong> Consistent application with measurable results
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge badge-level-3 me-2">L3</span>
+                                <strong>Advanced (3.0-3.9):</strong> Systematic optimization and sharing
+                            </li>
+                            <li class="mb-3">
+                                <span class="badge badge-level-4 me-2">L4</span>
+                                <strong>Standard-setter (4.0):</strong> Defining best practices for the organization
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-gradient mb-3">OARS Calculation</h6>
+                        <p class="text-secondary">The Overall AI Readiness Score (OARS) is a weighted composite of three dimensions:</p>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><strong>Builders</strong> (Technical Implementation)</span>
+                                <span class="text-muted">45%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" style="width: 45%; background: var(--gradient-primary);"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><strong>Business Users</strong> (AI Adoption)</span>
+                                <span class="text-muted">30%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" style="width: 30%; background: var(--gradient-success);"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span><strong>Managers</strong> (AI Leadership)</span>
+                                <span class="text-muted">25%</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" style="width: 25%; background: var(--gradient-secondary);"></div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mt-4">
+                            <svg width="20" height="20" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                            </svg>
+                            <strong>Insight:</strong> Consistent upward trends indicate successful AI adoption. Focus improvement efforts on your lowest-scoring dimension.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const plotData = {{ plot_json | safe }};
+
+// Apply theme-aware styling to Plotly chart
+const isDarkMode = {{ 'true' if session.get('theme', 'dark') == 'dark' else 'false' }};
+
+// Enhance layout with theme
+plotData.layout = {
+    ...plotData.layout,
+    paper_bgcolor: isDarkMode ? 'rgba(37, 40, 55, 0.5)' : 'rgba(255, 255, 255, 0.8)',
+    plot_bgcolor: isDarkMode ? 'rgba(37, 40, 55, 0.3)' : 'rgba(248, 250, 252, 0.5)',
+    font: {
+        family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        color: isDarkMode ? '#cbd5e1' : '#475569',
+        size: 13
+    },
+    title: {
+        font: {
+            size: 18,
+            color: isDarkMode ? '#f8fafc' : '#1e293b',
+            family: 'Inter, sans-serif'
+        }
+    },
+    xaxis: {
+        ...plotData.layout.xaxis,
+        gridcolor: isDarkMode ? '#374151' : '#e5e7eb',
+        linecolor: isDarkMode ? '#475569' : '#cbd5e1',
+        tickfont: { size: 12 }
+    },
+    yaxis: {
+        ...plotData.layout.yaxis,
+        gridcolor: isDarkMode ? '#374151' : '#e5e7eb',
+        linecolor: isDarkMode ? '#475569' : '#cbd5e1',
+        tickfont: { size: 12 }
+    },
+    hovermode: 'x unified',
+    hoverlabel: {
+        bgcolor: isDarkMode ? '#1f2937' : '#ffffff',
+        bordercolor: isDarkMode ? '#374151' : '#e5e7eb',
+        font: {
+            family: 'Inter, sans-serif',
+            size: 13,
+            color: isDarkMode ? '#f8fafc' : '#1e293b'
+        }
+    },
+    margin: { t: 60, r: 40, b: 60, l: 60 }
+};
+
+// Apply gradient colors to traces
+const gradientColors = {
+    'Overall OARS': isDarkMode ? '#06b6d4' : '#14b8a6',
+    'Builders': '#3b82f6',
+    'Business Users': '#10b981',
+    'Managers': '#8b5cf6'
+};
+
+plotData.data.forEach(trace => {
+    if (gradientColors[trace.name]) {
+        trace.line = {
+            ...trace.line,
+            color: gradientColors[trace.name],
+            width: 3,
+            shape: 'spline'
+        };
+        trace.marker = {
+            ...trace.marker,
+            size: 8,
+            color: gradientColors[trace.name],
+            line: {
+                width: 2,
+                color: isDarkMode ? '#1a1d2e' : '#ffffff'
+            }
+        };
+    }
+});
+
+// Render the enhanced chart
+Plotly.newPlot('trendsChart', plotData.data, plotData.layout, {
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    modeBarButtonsToRemove: ['pan2d', 'select2d', 'lasso2d', 'autoScale2d']
+});
+
+// Add fade-in animation
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.fade-in');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.3s ease';
+
+            requestAnimationFrame(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            });
+        }, index * 50);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Invite User - PE Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invite-container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: rgba(37, 40, 55, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        border-radius: 12px;
+        padding: 2rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group-modern {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-secondary, #cbd5e1);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control-modern {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        background: rgba(30, 33, 48, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        color: var(--color-text-primary, #f8fafc);
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-modern:focus {
+        outline: none;
+        border-color: #06b6d4;
+        box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+    }
+
+    .form-select-modern {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        background: rgba(30, 33, 48, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        color: var(--color-text-primary, #f8fafc);
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .radio-option input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .radio-option label {
+        cursor: pointer;
+        color: var(--color-text-primary, #f8fafc);
+        font-size: 0.95rem;
+    }
+
+    .btn-gradient-cyan {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        color: white;
+        border: none;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gradient-cyan:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-secondary {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        border-radius: 8px;
+        background: rgba(71, 85, 105, 0.3);
+        color: var(--color-text-primary, #f8fafc);
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 1rem;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(71, 85, 105, 0.5);
+    }
+
+    .help-text {
+        font-size: 0.8125rem;
+        color: var(--color-text-muted, #94a3b8);
+        margin-top: 0.5rem;
+    }
+
+    .role-description {
+        background: rgba(59, 130, 246, 0.1);
+        border-left: 3px solid #3b82f6;
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        margin-top: 1rem;
+        font-size: 0.875rem;
+        color: var(--color-text-secondary, #cbd5e1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="invite-container">
+    <h1 class="page-title">Invite User</h1>
+
+    <form method="POST" action="{{ url_for('admin_invite_user') }}" onsubmit="return validateForm()">
+        <div class="form-group-modern">
+            <label class="form-label" for="email">Email Address *</label>
+            <input type="email" id="email" name="email" class="form-control-modern" required
+                   placeholder="user@company.com">
+            <div class="help-text">The user will receive an invitation link at this email</div>
+        </div>
+
+        <div class="form-group-modern">
+            <label class="form-label" for="company_id">Company *</label>
+            <select id="company_id" name="company_id" class="form-select-modern" required>
+                <option value="">Select a company...</option>
+                {% for company in companies %}
+                <option value="{{ company[0] }}">{{ company[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group-modern">
+            <label class="form-label">System Role *</label>
+            <div class="radio-group">
+                <div class="radio-option">
+                    <input type="radio" id="role_user" name="system_role" value="user" checked
+                           onchange="toggleAssessmentRole()">
+                    <label for="role_user">User</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="role_company_admin" name="system_role" value="company_admin"
+                           onchange="toggleAssessmentRole()">
+                    <label for="role_company_admin">Company Admin</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="role_pe_admin" name="system_role" value="pe_admin"
+                           onchange="toggleAssessmentRole()">
+                    <label for="role_pe_admin">PE Admin</label>
+                </div>
+            </div>
+            <div id="role-description-user" class="role-description">
+                Regular users can take assessments and view their own data.
+            </div>
+            <div id="role-description-company-admin" class="role-description" style="display: none;">
+                Company Admins can invite users to their company and manage users within their organization.
+            </div>
+            <div id="role-description-pe-admin" class="role-description" style="display: none;">
+                PE Admins have full access to all companies and can invite Company Admins or other PE Admins.
+            </div>
+        </div>
+
+        <div class="form-group-modern" id="assessment-role-group">
+            <label class="form-label" for="assessment_role">Assessment Role</label>
+            <select id="assessment_role" name="assessment_role" class="form-select-modern">
+                <option value="builder">Builder</option>
+                <option value="business_user">Business User</option>
+                <option value="manager">Manager</option>
+            </select>
+            <div class="help-text">The role this user will use when taking assessments</div>
+        </div>
+
+        <button type="submit" class="btn-gradient-cyan">Send Invitation</button>
+        <a href="{{ url_for('admin_users') }}" class="btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<script>
+function toggleAssessmentRole() {
+    const systemRole = document.querySelector('input[name="system_role"]:checked').value;
+    const assessmentRoleGroup = document.getElementById('assessment-role-group');
+    const userDesc = document.getElementById('role-description-user');
+    const companyAdminDesc = document.getElementById('role-description-company-admin');
+    const peAdminDesc = document.getElementById('role-description-pe-admin');
+
+    // Hide all descriptions
+    userDesc.style.display = 'none';
+    companyAdminDesc.style.display = 'none';
+    peAdminDesc.style.display = 'none';
+
+    // Show relevant description
+    if (systemRole === 'user') {
+        userDesc.style.display = 'block';
+        assessmentRoleGroup.style.display = 'block';
+    } else if (systemRole === 'company_admin') {
+        companyAdminDesc.style.display = 'block';
+        assessmentRoleGroup.style.display = 'block';
+    } else if (systemRole === 'pe_admin') {
+        peAdminDesc.style.display = 'block';
+        assessmentRoleGroup.style.display = 'none';
+    }
+}
+
+function validateForm() {
+    const email = document.getElementById('email').value;
+    const companyId = document.getElementById('company_id').value;
+
+    if (!email || !companyId) {
+        alert('Please fill in all required fields');
+        return false;
+    }
+
+    return true;
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleAssessmentRole();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role_type.replace('_', ' ').title() }} Assessment - Wizard{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Hide all wizard steps except the active one */
+  .wizard-step {
+    display: none;
+  }
+
+  .wizard-step.active {
+    display: block;
+  }
+
+  /* Navigation buttons container */
+  .wizard-navigation {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-bg-primary);
+    padding: var(--spacing-6) 0;
+    border-top: 1px solid var(--color-border);
+    margin-top: var(--spacing-8);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wizard-container">
+  <!-- Progress Indicator -->
+  <div class="wizard-progress">
+    <div class="wizard-progress-bar">
+      <div class="wizard-progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+    <div class="wizard-progress-text">
+      <span id="progressStep" class="wizard-progress-step">Question 1 of {{ rubric|length }}</span>
+      <span id="progressPercent">0% Complete</span>
+    </div>
+  </div>
+
+  <!-- Wizard Form -->
+  <form id="wizardForm">
+    <input type="hidden" name="role_type" value="{{ role_type }}">
+    <input type="hidden" name="assessment_month" value="{{ current_month }}">
+
+    {% for category, config in rubric.items() %}
+    <!-- Wizard Step for Each Category -->
+    <div class="wizard-step {{ 'active' if loop.index0 == 0 else '' }}" data-step="{{ loop.index0 }}">
+      <div class="wizard-card">
+        <div class="wizard-question">
+          <!-- Category Header -->
+          <div class="mb-4">
+            <span class="wizard-question-weight">Weight: {{ "%.0f"|format(config.weight * 100) }}%</span>
+            <h3 class="wizard-question-title">{{ category }}</h3>
+            <p class="wizard-question-subtitle">
+              Select the level that best describes your current capability
+            </p>
+          </div>
+
+          <!-- Level Options -->
+          <div class="mb-6">
+            <label class="form-label">Select Your Level</label>
+            {% for level, description in config.levels.items() %}
+            <div class="form-check">
+              <input class="form-check-input" type="radio"
+                     name="score_{{ category }}"
+                     id="score_{{ category }}_{{ level }}"
+                     value="{{ level }}"
+                     data-category="{{ category }}"
+                     required>
+              <label class="form-check-label" for="score_{{ category }}_{{ level }}">
+                <strong>L{{ level }}:</strong> {{ description }}
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Evidence Section -->
+          <div class="mb-4">
+            <label for="evidence_{{ category }}" class="form-label">
+              Evidence / Notes
+              <span class="text-muted" style="font-size: 0.75rem; text-transform: none;">
+                (Optional but recommended)
+              </span>
+            </label>
+            <textarea class="form-control" id="evidence_{{ category }}"
+                      name="evidence_{{ category }}" rows="3"
+                      placeholder="Describe evidence: PRs, dashboards, documents, metrics, etc."></textarea>
+            <small class="text-muted mt-2" style="display: block;">
+              Examples: {{ config.evidence_examples }}
+            </small>
+          </div>
+
+          <!-- Evidence Links -->
+          <div class="mb-4">
+            <label for="links_{{ category }}" class="form-label">
+              Evidence Links
+              <span class="text-muted" style="font-size: 0.75rem; text-transform: none;">
+                (Optional, one per line)
+              </span>
+            </label>
+            <textarea class="form-control" id="links_{{ category }}"
+                      name="links_{{ category }}" rows="2"
+                      placeholder="https://github.com/...&#10;https://docs.company.com/..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Navigation Buttons -->
+    <div class="wizard-navigation">
+      <div class="d-flex justify-content-between gap-4">
+        <button type="button" id="prevBtn" class="btn btn-outline-secondary" style="min-width: 120px;">
+          Previous
+        </button>
+        <button type="button" id="nextBtn" class="btn btn-primary" style="min-width: 120px;">
+          Next Question
+        </button>
+        <button type="submit" id="submitBtn" class="btn btn-primary" style="min-width: 120px; display: none;">
+          Submit Assessment
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Success Message -->
+  <div id="successMessage" class="alert alert-success d-none" role="alert">
+    <strong>Success!</strong> Assessment submitted successfully. Redirecting to dashboard...
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const totalSteps = {{ rubric|length }};
+  let currentStep = 0;
+
+  const steps = document.querySelectorAll('.wizard-step');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const progressFill = document.getElementById('progressFill');
+  const progressStep = document.getElementById('progressStep');
+  const progressPercent = document.getElementById('progressPercent');
+
+  // Show specific step
+  function showStep(stepIndex) {
+    steps.forEach((step, index) => {
+      step.classList.toggle('active', index === stepIndex);
+    });
+
+    // Scroll to top smoothly
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Update button visibility
+    prevBtn.style.display = stepIndex === 0 ? 'none' : 'inline-flex';
+    nextBtn.style.display = stepIndex === totalSteps - 1 ? 'none' : 'inline-flex';
+    submitBtn.style.display = stepIndex === totalSteps - 1 ? 'inline-flex' : 'none';
+
+    // Update progress
+    updateProgress();
+
+    // Store current step in sessionStorage
+    sessionStorage.setItem('wizardStep', stepIndex);
+  }
+
+  // Update progress indicator
+  function updateProgress() {
+    const percentage = ((currentStep + 1) / totalSteps) * 100;
+    progressFill.style.width = percentage + '%';
+    progressStep.textContent = `Question ${currentStep + 1} of ${totalSteps}`;
+    progressPercent.textContent = Math.round(percentage) + '% Complete';
+  }
+
+  // Validate current step
+  function validateCurrentStep() {
+    const activeStep = steps[currentStep];
+    const radioInputs = activeStep.querySelectorAll('input[type="radio"]');
+    const categoryName = radioInputs[0]?.name;
+
+    // Check if at least one radio is selected
+    const selected = Array.from(radioInputs).some(radio => radio.checked);
+
+    if (!selected) {
+      alert('Please select a level before continuing.');
+      return false;
+    }
+
+    // Save answers to sessionStorage
+    saveAnswers();
+
+    return true;
+  }
+
+  // Save all form data to sessionStorage
+  function saveAnswers() {
+    const formData = new FormData(document.getElementById('wizardForm'));
+    const answers = {};
+
+    for (let [key, value] of formData.entries()) {
+      answers[key] = value;
+    }
+
+    sessionStorage.setItem('wizardAnswers', JSON.stringify(answers));
+  }
+
+  // Restore answers from sessionStorage
+  function restoreAnswers() {
+    const savedAnswers = sessionStorage.getItem('wizardAnswers');
+    if (!savedAnswers) return;
+
+    try {
+      const answers = JSON.parse(savedAnswers);
+
+      for (let [key, value] of Object.entries(answers)) {
+        if (key.startsWith('score_')) {
+          // Radio button
+          const input = document.querySelector(`input[name="${key}"][value="${value}"]`);
+          if (input) input.checked = true;
+        } else {
+          // Text/textarea
+          const input = document.querySelector(`[name="${key}"]`);
+          if (input) input.value = value;
+        }
+      }
+    } catch (e) {
+      console.error('Error restoring answers:', e);
+    }
+  }
+
+  // Next button handler
+  nextBtn.addEventListener('click', function() {
+    if (validateCurrentStep() && currentStep < totalSteps - 1) {
+      currentStep++;
+      showStep(currentStep);
+    }
+  });
+
+  // Previous button handler
+  prevBtn.addEventListener('click', function() {
+    saveAnswers();
+    if (currentStep > 0) {
+      currentStep--;
+      showStep(currentStep);
+    }
+  });
+
+  // Form submission
+  document.getElementById('wizardForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Validate last step
+    if (!validateCurrentStep()) {
+      return;
+    }
+
+    const formData = new FormData(e.target);
+    const roleType = formData.get('role_type');
+    const assessmentMonth = formData.get('assessment_month');
+
+    // Build scores object
+    const scores = {};
+    const categories = {{ rubric.keys() | list | tojson }};
+
+    for (const category of categories) {
+      const scoreRadios = document.getElementsByName('score_' + category);
+      let selectedScore = null;
+
+      for (const radio of scoreRadios) {
+        if (radio.checked) {
+          selectedScore = parseInt(radio.value);
+          break;
+        }
+      }
+
+      if (selectedScore === null) {
+        alert('Please complete all questions. Missing: ' + category);
+        return;
+      }
+
+      const evidenceText = document.getElementById('evidence_' + category).value;
+      const linksText = document.getElementById('links_' + category).value;
+      const evidenceLinks = linksText.split('\n').filter(l => l.trim().length > 0);
+
+      scores[category] = {
+        score: selectedScore,
+        evidence_text: evidenceText,
+        evidence_links: evidenceLinks
+      };
+    }
+
+    // Disable submit button
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+      // Submit via AJAX
+      const response = await fetch('{{ url_for("submit_assessment") }}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          role_type: roleType,
+          assessment_month: assessmentMonth,
+          scores: scores
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Clear saved data
+        sessionStorage.removeItem('wizardAnswers');
+        sessionStorage.removeItem('wizardStep');
+
+        // Show success message
+        document.getElementById('successMessage').classList.remove('d-none');
+
+        // Redirect after delay
+        setTimeout(() => {
+          window.location.href = '{{ url_for("dashboard") }}';
+        }, 2000);
+      } else {
+        alert('Error submitting assessment: ' + (result.error || 'Unknown error'));
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Assessment';
+      }
+    } catch (error) {
+      alert('Network error: ' + error.message);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Assessment';
+    }
+  });
+
+  // Auto-advance on radio selection (optional UX enhancement)
+  document.querySelectorAll('.form-check-input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      // Optional: Auto-advance after a short delay when user selects an option
+      // Uncomment below to enable
+      /*
+      setTimeout(() => {
+        if (currentStep < totalSteps - 1) {
+          nextBtn.click();
+        }
+      }, 500);
+      */
+    });
+  });
+
+  // Initialize wizard
+  function initWizard() {
+    // Restore saved step from sessionStorage
+    const savedStep = sessionStorage.getItem('wizardStep');
+    if (savedStep !== null) {
+      currentStep = parseInt(savedStep);
+    }
+
+    // Restore saved answers
+    restoreAnswers();
+
+    // Show initial step
+    showStep(currentStep);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' && nextBtn.style.display !== 'none') {
+      nextBtn.click();
+    } else if (e.key === 'ArrowLeft' && prevBtn.style.display !== 'none') {
+      prevBtn.click();
+    }
+  });
+
+  // Warn before leaving if assessment is in progress
+  window.addEventListener('beforeunload', function(e) {
+    const savedAnswers = sessionStorage.getItem('wizardAnswers');
+    if (savedAnswers) {
+      e.preventDefault();
+      e.returnValue = 'You have an assessment in progress. Are you sure you want to leave?';
+      return e.returnValue;
+    }
+  });
+
+  // Initialize on load
+  initWizard();
+})();
+</script>
+{% endblock %}

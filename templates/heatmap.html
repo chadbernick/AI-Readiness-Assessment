@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role_type.replace('_', ' ').title() }} Heatmap{% endblock %}
+
+{% block content %}
+<!-- Page Header with Gradient -->
+<div class="page-header mb-6">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div class="mb-3 mb-md-0">
+            <h1 class="text-gradient mb-2">{{ role_type.replace('_', ' ').title() }} Performance Heatmap</h1>
+            <p class="text-secondary mb-0">Category scores by team member - {{ assessment_month }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+                <svg width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Context Metrics Row -->
+<div class="dashboard-grid-4 mb-6 fade-in">
+    <!-- Team Average Card -->
+    <div class="card">
+        <div class="card-body text-center">
+            <div class="progress-circle-container">
+                <div class="progress-circle">
+                    <svg width="160" height="160" viewBox="0 0 160 160">
+                        <defs>
+                            <linearGradient id="gradient-team-avg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#06b6d4;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-circle-bg" cx="80" cy="80" r="65" stroke-width="12"></circle>
+                        <circle class="progress-circle-fill"
+                                cx="80" cy="80" r="65"
+                                stroke="url(#gradient-team-avg)"
+                                stroke-width="12"
+                                stroke-dasharray="408"
+                                stroke-dashoffset="{{ 408 - (metrics.team_average / 4.0 * 408) }}"></circle>
+                    </svg>
+                    <div class="progress-circle-text">
+                        <div class="progress-circle-value" style="font-size: 2rem;">{{ "%.1f"|format(metrics.team_average) }}</div>
+                        <div class="progress-circle-label">Team Average</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strongest Category Card -->
+    <div class="metric-card gradient-teal">
+        <div class="metric-icon">
+            <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+            </svg>
+        </div>
+        <div class="metric-value gradient-teal">{{ "%.1f"|format(metrics.strongest_category.score) }}</div>
+        <div class="metric-label">Strongest Category</div>
+        <div class="metric-change positive">{{ metrics.strongest_category.name }}</div>
+    </div>
+
+    <!-- Weakest Category Card -->
+    <div class="metric-card gradient-pink">
+        <div class="metric-icon">
+            <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            </svg>
+        </div>
+        <div class="metric-value gradient-pink">{{ "%.1f"|format(metrics.weakest_category.score) }}</div>
+        <div class="metric-label">Improvement Needed</div>
+        <div class="metric-change negative">{{ metrics.weakest_category.name }}</div>
+    </div>
+
+    <!-- Coverage Card -->
+    <div class="metric-card gradient-purple">
+        <div class="metric-icon">
+            <svg width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+            </svg>
+        </div>
+        <div class="metric-value gradient-purple">{{ metrics.coverage_percentage }}%</div>
+        <div class="metric-label">Team Coverage</div>
+        <div class="metric-change positive">{{ metrics.total_users }} members assessed</div>
+    </div>
+</div>
+
+<!-- Main Heatmap Visualization -->
+<div class="row mb-6">
+    <div class="col-md-12">
+        <div class="card glassmorphism">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h5 class="mb-0">Category Performance Matrix</h5>
+                        <p class="text-muted small mb-0 mt-2">Hover over cells to see detailed scores and insights</p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        <button class="btn btn-sm btn-outline-primary" onclick="exportHeatmap()">
+                            <svg width="16" height="16" fill="currentColor" class="me-1" viewBox="0 0 16 16">
+                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                            </svg>
+                            Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="heatmap" style="min-height: 600px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Color Legend and Insights -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Maturity Level Legend</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div style="width: 40px; height: 24px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: 4px; margin-right: 12px;"></div>
+                        <div>
+                            <strong class="me-2">L0 - Not Evident</strong>
+                            <span class="text-muted small">(0.0 - 0.9)</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small ms-5">Capability is not present or demonstrated</p>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div style="width: 40px; height: 24px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 4px; margin-right: 12px;"></div>
+                        <div>
+                            <strong class="me-2">L1 - Novice</strong>
+                            <span class="text-muted small">(1.0 - 1.9)</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small ms-5">Basic awareness with occasional use</p>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div style="width: 40px; height: 24px; background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%); border-radius: 4px; margin-right: 12px;"></div>
+                        <div>
+                            <strong class="me-2">L2 - Practitioner</strong>
+                            <span class="text-muted small">(2.0 - 2.9)</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small ms-5">Consistent application with measurable results</p>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <div style="width: 40px; height: 24px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); border-radius: 4px; margin-right: 12px;"></div>
+                        <div>
+                            <strong class="me-2">L3 - Advanced</strong>
+                            <span class="text-muted small">(3.0 - 3.9)</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small ms-5">Systematic optimization and knowledge sharing</p>
+                </div>
+
+                <div class="mb-0">
+                    <div class="d-flex align-items-center mb-2">
+                        <div style="width: 40px; height: 24px; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); border-radius: 4px; margin-right: 12px;"></div>
+                        <div>
+                            <strong class="me-2">L4 - Standard-Setter</strong>
+                            <span class="text-muted small">(4.0)</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small ms-5">Defining organizational best practices</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Key Insights</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-{{ metrics.insight_type }} mb-3">
+                    <div class="d-flex align-items-start">
+                        <svg width="20" height="20" fill="currentColor" class="me-2 mt-1" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                        </svg>
+                        <div>
+                            <strong>Performance Summary</strong>
+                            <p class="mb-0 mt-1">{{ metrics.insight_text }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-gradient mb-3">Category Breakdown</h6>
+                {% for category in metrics.category_stats %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small"><strong>{{ category.name }}</strong></span>
+                        <span class="badge badge-level-{{ category.level }}">L{{ category.level }}</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" style="width: {{ (category.score / 4.0 * 100)|round }}%; background: {{ category.color }};"></div>
+                    </div>
+                    <span class="text-muted small">Avg: {{ "%.1f"|format(category.score) }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="alert alert-info mt-4 mb-0">
+                    <svg width="20" height="20" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                    </svg>
+                    <strong>Action Items:</strong> Focus training and development on red/orange categories to accelerate team growth.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Other Role Types Quick Access -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">View Other Dimensions</h5>
+            </div>
+            <div class="card-body">
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('heatmap', role_type='builder') }}"
+                       class="btn {% if role_type == 'builder' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        Builders
+                    </a>
+                    <a href="{{ url_for('heatmap', role_type='business_user') }}"
+                       class="btn {% if role_type == 'business_user' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        Business Users
+                    </a>
+                    <a href="{{ url_for('heatmap', role_type='manager') }}"
+                       class="btn {% if role_type == 'manager' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        Managers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const plotData = {{ plot_json | safe }};
+
+// Apply theme-aware styling to Plotly heatmap
+const isDarkMode = {{ 'true' if session.get('theme', 'dark') == 'dark' else 'false' }};
+
+// Define color scale (L0 to L4)
+const colorscale = [
+    [0, '#ef4444'],      // L0 - Red
+    [0.25, '#f97316'],   // L1 - Orange
+    [0.5, '#eab308'],    // L2 - Yellow
+    [0.75, '#22c55e'],   // L3 - Green
+    [1, '#8b5cf6']       // L4 - Purple
+];
+
+// Enhance layout with theme
+plotData.layout = {
+    ...plotData.layout,
+    paper_bgcolor: isDarkMode ? 'rgba(37, 40, 55, 0.5)' : 'rgba(255, 255, 255, 0.8)',
+    plot_bgcolor: isDarkMode ? 'rgba(37, 40, 55, 0.3)' : 'rgba(248, 250, 252, 0.5)',
+    font: {
+        family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        color: isDarkMode ? '#cbd5e1' : '#475569',
+        size: 13
+    },
+    title: {
+        font: {
+            size: 18,
+            color: isDarkMode ? '#f8fafc' : '#1e293b',
+            family: 'Inter, sans-serif'
+        }
+    },
+    xaxis: {
+        ...plotData.layout.xaxis,
+        gridcolor: isDarkMode ? '#374151' : '#e5e7eb',
+        tickfont: { size: 11 }
+    },
+    yaxis: {
+        ...plotData.layout.yaxis,
+        gridcolor: isDarkMode ? '#374151' : '#e5e7eb',
+        tickfont: { size: 11 }
+    },
+    hoverlabel: {
+        bgcolor: isDarkMode ? '#1f2937' : '#ffffff',
+        bordercolor: isDarkMode ? '#374151' : '#e5e7eb',
+        font: {
+            family: 'Inter, sans-serif',
+            size: 13,
+            color: isDarkMode ? '#f8fafc' : '#1e293b'
+        }
+    },
+    margin: { t: 60, r: 40, b: 100, l: 150 }
+};
+
+// Apply custom colorscale
+if (plotData.data && plotData.data[0]) {
+    plotData.data[0].colorscale = colorscale;
+    plotData.data[0].colorbar = {
+        ...plotData.data[0].colorbar,
+        tickmode: 'array',
+        tickvals: [0, 1, 2, 3, 4],
+        ticktext: ['L0', 'L1', 'L2', 'L3', 'L4'],
+        thickness: 20,
+        len: 0.7,
+        bgcolor: isDarkMode ? 'rgba(37, 40, 55, 0.8)' : 'rgba(255, 255, 255, 0.9)',
+        bordercolor: isDarkMode ? '#374151' : '#e5e7eb',
+        borderwidth: 1,
+        tickfont: {
+            color: isDarkMode ? '#cbd5e1' : '#475569',
+            size: 12
+        }
+    };
+}
+
+// Render the enhanced heatmap
+Plotly.newPlot('heatmap', plotData.data, plotData.layout, {
+    responsive: true,
+    displayModeBar: true,
+    displaylogo: false,
+    modeBarButtonsToRemove: ['pan2d', 'select2d', 'lasso2d', 'autoScale2d', 'zoomIn2d', 'zoomOut2d']
+});
+
+// Export function
+function exportHeatmap() {
+    const filename = `heatmap_{{ role_type }}_{{ assessment_month }}.png`;
+    Plotly.downloadImage('heatmap', {
+        format: 'png',
+        width: 1200,
+        height: 800,
+        filename: filename
+    });
+}
+
+// Add fade-in animation
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.fade-in');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.3s ease';
+
+            requestAnimationFrame(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            });
+        }, index * 50);
+    });
+});
+</script>
+{% endblock %}

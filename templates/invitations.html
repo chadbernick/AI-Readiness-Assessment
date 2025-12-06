@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Invitations{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invitations-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .invitations-table-container {
+        background: rgba(37, 40, 55, 0.6);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+        border-radius: 12px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        overflow-x: auto;
+    }
+
+    .invitations-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .invitations-table thead {
+        border-bottom: 2px solid rgba(51, 65, 85, 0.5);
+    }
+
+    .invitations-table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--color-text-secondary, #cbd5e1);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .invitations-table td {
+        padding: 1rem;
+        color: var(--color-text-primary, #f8fafc);
+        border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+    }
+
+    .invitations-table tbody tr:hover {
+        background: rgba(59, 130, 246, 0.05);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-badge-pending {
+        background: rgba(234, 179, 8, 0.2);
+        color: #eab308;
+        border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+
+    .status-badge-accepted {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-badge-expired {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-badge-revoked {
+        background: rgba(148, 163, 184, 0.2);
+        color: #94a3b8;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: rgba(139, 92, 246, 0.15);
+        color: #a78bfa;
+        border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--color-text-muted, #94a3b8);
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        font-size: 1.125rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-gradient-cyan {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        color: white;
+        border: none;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gradient-cyan:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(6, 182, 212, 0.3);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="invitations-container">
+    <div class="page-header">
+        <h1 class="page-title">Pending Invitations</h1>
+    </div>
+
+    <div class="invitations-table-container">
+        {% if invitations %}
+        <table class="invitations-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Company</th>
+                    <th>System Role</th>
+                    <th>Assessment Role</th>
+                    <th>Status</th>
+                    <th>Sent</th>
+                    <th>Expires</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invitation in invitations %}
+                <tr>
+                    <td>{{ invitation[1] }}</td>
+                    <td>{{ invitation[7] }}</td>
+                    <td>
+                        <span class="role-badge">{{ invitation[2].replace('_', ' ').title() }}</span>
+                    </td>
+                    <td>
+                        {% if invitation[3] %}
+                        {{ invitation[3].replace('_', ' ').title() }}
+                        {% else %}
+                        <span style="color: #94a3b8;">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if invitation[4] == 'pending' %}
+                        <span class="status-badge status-badge-pending">Pending</span>
+                        {% elif invitation[4] == 'accepted' %}
+                        <span class="status-badge status-badge-accepted">Accepted</span>
+                        {% elif invitation[4] == 'expired' %}
+                        <span class="status-badge status-badge-expired">Expired</span>
+                        {% elif invitation[4] == 'revoked' %}
+                        <span class="status-badge status-badge-revoked">Revoked</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ invitation[5][:10] }}</td>
+                    <td>{{ invitation[6][:10] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📨</div>
+            <div class="empty-state-text">No invitations sent yet</div>
+            {% if session.get('system_role') == 'pe_admin' %}
+            <a href="{{ url_for('admin_invite_user') }}" class="btn-gradient-cyan">Send Your First Invitation</a>
+            {% elif session.get('system_role') == 'company_admin' %}
+            <a href="{{ url_for('company_invite_user') }}" class="btn-gradient-cyan">Send Your First Invitation</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
