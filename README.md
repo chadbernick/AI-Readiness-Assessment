@@ -1,6 +1,13 @@
 # AI Readiness Assessment Tool
+<img width="1265" height="865" alt="Screenshot 2025-12-08 at 12 03 15 PM" src="https://github.com/user-attachments/assets/046082d3-4d29-4e2c-8174-199081f48c34" />
 
 A comprehensive self-assessment platform for measuring organizational AI readiness across three key dimensions: Builders, Business Users, and Managers. Designed for private equity firms to track AI maturity across portfolio companies.
+
+<img width="1243" height="977" alt="Screenshot 2025-12-08 at 12 03 34 PM" src="https://github.com/user-attachments/assets/ffbb69c6-1df1-449c-a8ef-56b61ceea0ee" />
+
+<img width="2" height="1" alt="Screenshot 2025-12-08 at 12 03 57 PM" src="https://github.com/user-attachments/assets/3ccd33b4-3c6b-45de-93ce-e1157676757c" />
+
+<img width="1241" height="1163" alt="Screenshot 2025-12-08 at 12 04 03 PM" src="https://github.com/user-attachments/assets/10948e31-8796-49e5-8fa5-2112a6338392" />
 
 ## Table of Contents
 
